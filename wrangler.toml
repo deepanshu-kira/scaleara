@@ -5,4 +5,4 @@ compatibility_date = "2025-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "scaleara-leads"
-database_id = "PASTE_YOUR_DATABASE_ID_HERE"
+database_id = "f3e5764e-1717-4c38-b713-d9d0a228d4e1"
