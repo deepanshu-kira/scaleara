@@ -13,7 +13,10 @@
     "secret:email": "wrangler pages secret put RESEND_API_KEY --project-name=scaleara",
     "configure": "node scripts/configure.mjs",
     "check": "node scripts/check.mjs",
-    "check:strict": "node scripts/check.mjs --strict"
+    "check:strict": "node scripts/check.mjs --strict",
+    "db:admin": "wrangler d1 execute scaleara-leads --remote --file=migrations/002_admin.sql",
+    "admin:password": "node scripts/make-password.mjs",
+    "domain": "node scripts/set-domain.mjs"
   },
   "devDependencies": {
     "wrangler": "^4"

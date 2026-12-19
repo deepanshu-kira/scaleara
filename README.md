@@ -1,4 +1,4 @@
-# Scaleara website
+# ScaleAra website
 
 Static site in `public/`, contact-form API in `functions/api/lead.js`, lead dashboard in `functions/admin/`, leads stored in Cloudflare D1.
 Hosting: GitHub + Cloudflare Pages (auto-deploys on every push).
@@ -70,12 +70,12 @@ Cloudflare redeploys automatically in about a minute. Every other branch and pul
 ```
 npm run check
 ```
-Fix everything it lists (pricing, testimonials, work cards, `[DATE]`). Then send a test enquiry and check `https://scaleara.com/admin` (any username, password = ADMIN_PASSWORD). Enable Cloudflare Web Analytics (free), submit `sitemap.xml` in Google Search Console, create a Google Business Profile.
+Fix everything it lists (pricing, testimonials, work cards, `December 19, 2026`). Then send a test enquiry and check `https://scaleara.pages.dev/admin` (any username, password = ADMIN_PASSWORD). Enable Cloudflare Web Analytics (free), submit `sitemap.xml` in Google Search Console, create a Google Business Profile.
 
 ## Editing content
 - Text: `public/index.html`. Hindi texts are in the `HI` list inside the script at the bottom. If you change an English sentence, change the same sentence in `HI`, otherwise it stays English in Hindi mode.
 - Case studies: copy `public/work/example.html` for each project and link the matching card on the home page.
-- Share the Hindi version directly with `https://scaleara.com/?lang=hi`.
+- Share the Hindi version directly with `https://scaleara.pages.dev/?lang=hi`.
 - See leads: `npm run leads` or the `/admin` page.
 
 ## Folder map

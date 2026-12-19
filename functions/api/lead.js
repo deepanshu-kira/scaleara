@@ -42,7 +42,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     waitUntil(fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: env.FROM_EMAIL || "Scaleara <onboarding@resend.dev>", to: [env.NOTIFY_EMAIL], subject: `New enquiry: ${name}`, html }),
+      body: JSON.stringify({ from: env.FROM_EMAIL || "ScaleAra <onboarding@resend.dev>", to: [env.NOTIFY_EMAIL], subject: `New enquiry: ${name}`, html }),
     }).catch(() => {}));
   }
   return json({ ok: true });
