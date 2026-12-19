@@ -74,13 +74,13 @@ Fix everything it lists (pricing, testimonials, work cards, `December 19, 2026`)
 
 ## Editing content
 - Text: `public/index.html`. Hindi texts are in the `HI` list inside the script at the bottom. If you change an English sentence, change the same sentence in `HI`, otherwise it stays English in Hindi mode.
-- Case studies: copy `public/work/example.html` for each project and link the matching card on the home page.
+- Selected work: add, edit and remove cards (with photo upload) at `/admin/work`. Run `npm run db:work` once first.
 - Share the Hindi version directly with `https://scaleara.pages.dev/?lang=hi`.
 - See leads: `npm run leads` or the `/admin` page.
 
 ## Folder map
 ```
-public/            index.html, privacy, terms, 404, work/example.html, favicon, robots, sitemap, _headers
+public/            index.html, privacy, terms, 404, favicon, robots, sitemap, _headers
 functions/api/     lead.js    POST /api/lead (validation, rate limit, email alert)
 functions/admin/   password-protected leads dashboard and CSV export
 scripts/           check.mjs (find placeholders), configure.mjs (set WhatsApp number)

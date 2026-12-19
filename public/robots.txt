@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /admin
-Disallow: /api/
+Disallow: /api/lead
 
-Sitemap: https://www.scaleara.in/sitemap.xml
+Sitemap: https://scaleara.pages.dev/sitemap.xml

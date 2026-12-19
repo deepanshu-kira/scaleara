@@ -16,7 +16,7 @@ button{cursor:pointer}button.pri{background:#ff5a2c;color:#160905;border-color:#
 .w{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:900px}td,th{border-bottom:1px solid #2a2521;padding:10px;text-align:left;vertical-align:top}th{color:#948b82;font-weight:400;font-size:13px}
 .m{max-width:280px;color:#b9b0a6;white-space:pre-wrap;word-break:break-word}.muted{color:#948b82}
 .ok{background:#12301f;border:1px solid #1f5a38;padding:10px 14px;border-radius:6px;margin:0 0 16px}.err{background:#3a1713;border:1px solid #7a2a22;padding:10px 14px;border-radius:6px;margin:0 0 16px}
-.pl{border:1px solid #2a2521;border-radius:8px;padding:18px;margin:0 0 16px;background:#171412}.pl.off{opacity:.6}
+.pl{border:1px solid #2a2521;border-radius:8px;padding:18px;margin:0 0 16px;background:#171412}.pl.off{opacity:.6}.pv{width:120px;height:75px;object-fit:cover;border-radius:6px;border:1px solid #2a2521}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px}.g .f{grid-column:1/-1}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .s{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid #2a2521}.s-new{color:#ff5a2c;border-color:#ff5a2c}.s-won{color:#5fd38a;border-color:#1f5a38}.s-lost{color:#948b82}`;
 
@@ -24,7 +24,7 @@ export function page(title, active, body) {
   const tab = (href, label, key) => `<a href="${href}"${active === key ? ' class="on"' : ""}>${label}</a>`;
   return new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)} – ScaleAra Admin</title><style>${CSS}</style></head><body>
 <header><span class="logo">Scale<i>Ara</i> <span class="muted" style="font-weight:400;font-size:14px">Admin</span></span>
-<nav>${tab("/admin", "Leads", "leads")}${tab("/admin/plans", "Plans &amp; pricing", "plans")}<a href="/" target="_blank" rel="noopener">View site</a></nav>
+<nav>${tab("/admin", "Leads", "leads")}${tab("/admin/plans", "Plans &amp; pricing", "plans")}${tab("/admin/work", "Selected work", "work")}<a href="/" target="_blank" rel="noopener">View site</a></nav>
 <form method="post" action="/admin/logout"><button class="lnk" type="submit">Log out</button></form></header>
 <main>${body}</main></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
