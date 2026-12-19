@@ -20,19 +20,28 @@ CREATE TABLE IF NOT EXISTS login_attempts (
 CREATE INDEX IF NOT EXISTS idx_login_ip ON login_attempts (ip_hash, created_at);
 INSERT INTO plans (name, price, period, tagline, sites, features, highlight, cta, sort, active)
 SELECT * FROM (VALUES
+  ('NFC Tag',999,'starting price','Tap-to-open tags that send customers straight to your page.','1 NFC tag','Opens your website, WhatsApp, Instagram or Google reviews
+Works on most modern phones, no app needed
+Branded tag or counter standee
+Bulk and custom designs on request',0,'Order NFC tag',1,1),
+  ('Demo',1999,'one-time','See a working page before you commit to a full plan.','1 static web page','One-page static website
+Hosted on a free pages.dev link
+Mobile friendly and fast
+WhatsApp and call buttons
+Upgrade to a full plan later',0,'Get a demo',2,1),
   ('Starter',7999,'one-time','For shops and small brands that need to be online.','1 website','Up to 5-page website
 Mobile friendly and fast
 WhatsApp and call buttons
-Google Maps and basic SEO',0,'Get a quote',1,1),
+Google Maps and basic SEO',0,'Get a quote',3,1),
   ('Growth',12999,'one-time','For brands that want steady customers online.','Up to 3 websites','Everything in Starter
 Social media management
 Amazon, Flipkart or Meesho store setup
-Monthly report',1,'Get a quote',2,1),
+Monthly report',1,'Get a quote',4,1),
   ('Ultra',19999,'one-time','For brands that run more than one business or website.','Up to 5 websites','Everything in Growth
 Advanced SEO and Search Console setup
-Priority support',0,'Get a quote',3,1),
+Priority support',0,'Get a quote',5,1),
   ('Custom',29999,'one-time','For brands with online and offline shops.','Websites as per your scope','Everything in Ultra
 Shop signage and branding
 QR and payment standees
-Display and packaging',0,'Talk to us',4,1)
+Display and packaging',0,'Talk to us',6,1)
 ) WHERE (SELECT COUNT(*) FROM plans) = 0;

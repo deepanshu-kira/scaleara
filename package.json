@@ -16,7 +16,8 @@
     "check:strict": "node scripts/check.mjs --strict",
     "db:admin": "wrangler d1 execute scaleara-leads --remote --file=migrations/002_admin.sql",
     "admin:password": "node scripts/make-password.mjs",
-    "domain": "node scripts/set-domain.mjs"
+    "domain": "node scripts/set-domain.mjs",
+    "db:plans": "wrangler d1 execute scaleara-leads --remote --file=migrations/003_nfc_demo_plans.sql"
   },
   "devDependencies": {
     "wrangler": "^4"
