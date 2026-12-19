@@ -69,7 +69,7 @@ export async function onRequest({ request, env, next }) {
     const okUser = await eq(String(f.get("user") || ""), env.ADMIN_USER || "admin");
     const okPass = await eq(String(f.get("pass") || ""), env.ADMIN_PASSWORD);
     if (!(okUser && okPass)) {
-      try { await env.DB.prepare("INSERT INTO login_attempts (ip_hash) VALUES (?1)").bind(h).run(); } catch {}
+      try { await env.DB.prepare("INSERT INTO login_attempts (ip_hash) VALUES (?1)").bind(h).run(); await env.DB.prepare("DELETE FROM login_attempts WHERE created_at < datetime('now','-1 day')").run(); } catch {}
       return loginPage("Wrong username or password.", 401);
     }
     return new Response(null, { status: 303, headers: { Location: "/admin", "Set-Cookie": cookie(await makeToken(env), TTL), "Cache-Control": "no-store" } });

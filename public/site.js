@@ -1,6 +1,7 @@
 (function(){
 var D=document,H=D.documentElement,fine=matchMedia('(pointer:fine)').matches,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 H.classList.add('js');
+var SITE=window.SITE||(window.SITE=fetch('/api/site').then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}));
 /* mobile action dock */
 if(D.querySelector('.hero')){var dk=D.createElement('div');dk.className='dock';dk.innerHTML='<a class="dw" href="https://wa.me/918887730348">WhatsApp</a><a href="#contact">Send enquiry</a><a href="mailto:scaleara@gmail.com">Email</a>';D.body.appendChild(dk);
   new IntersectionObserver(function(e){dk.classList.toggle('show',!e[0].isIntersecting);}).observe(D.querySelector('.hero'));
@@ -9,7 +10,7 @@ if(D.querySelector('.hero')){var dk=D.createElement('div');dk.className='dock';d
 D.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.plan a[href="#contact"]');if(!a)return;var n=a.closest('.plan').querySelector('h3').textContent.trim(),m=D.getElementById('m');
   if(m&&!m.value)m.value="I am interested in the "+n+" plan.";});
 /* client reviews added from the admin panel */
-fetch('/api/reviews').then(function(r){return r.ok?r.json():null;}).then(function(l){var q=D.querySelector('#reviews .quotes');if(!l||!l.length||!q)return;
+SITE.then(function(s){return s&&s.reviews;}).then(function(l){var q=D.querySelector('#reviews .quotes');if(!l||!l.length||!q)return;
   q.innerHTML=l.map(function(x){return '<blockquote>'+esc(x.quote)+'<cite>'+esc(x.name)+(x.business?', '+esc(x.business):'')+'</cite></blockquote>';}).join('');D.body.classList.add('has-reviews');}).catch(function(){});
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 /* contact + social settings from the admin panel (cached for instant paint) */
@@ -24,13 +25,23 @@ function apply(s){
   var d=D.querySelector('.direct');
   if(d){Array.prototype.slice.call(d.children,2).forEach(function(l){l.remove();});
     s.socials.forEach(function(x){var l=D.createElement('li');l.innerHTML='<span>'+esc(x.label)+'</span><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.url.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))+'</a>';d.appendChild(l);});var vl=D.createElement('li');vl.innerHTML='<span>Contact card</span><a href="'+vcf(s)+'" download="ScaleAra.vcf">Save to phone</a>';d.appendChild(vl);}
+  if(window.lang==='hi'&&window.setLang)setTimeout(function(){setLang('hi');},0);
   var fb=Array.prototype.find.call(D.querySelectorAll('footer b'),function(b){return(b.dataset.en||b.textContent).trim()==='Follow';});
   if(fb){var c=fb.parentNode;Array.prototype.slice.call(c.querySelectorAll('a')).forEach(function(a){a.remove();});
     s.socials.forEach(function(x){var a=D.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.textContent=x.label;c.appendChild(a);});c.style.display=s.socials.length?'':'none';}
 }
 try{apply(JSON.parse(localStorage.getItem('sa_set')));}catch(_){}
-fetch('/api/settings').then(function(r){return r.ok?r.json():null;}).then(function(s){if(s){try{localStorage.setItem('sa_set',JSON.stringify(s));}catch(_){}apply(s);}}).catch(function(){});
+SITE.then(function(s){s=s&&s.settings;if(s){try{localStorage.setItem('sa_set',JSON.stringify(s));}catch(_){}apply(s);}}).catch(function(){});
 
+/* give links and images a title for SEO tools and tooltips */
+function tt(){D.querySelectorAll('a:not([title])').forEach(function(a){var t=(a.getAttribute('aria-label')||a.textContent||'').trim().replace(/\s+/g,' ');if(t)a.title=t.slice(0,80);});
+  D.querySelectorAll('img:not([title])').forEach(function(i){var c=i.closest&&i.closest('.wk'),t=i.alt||(c&&c.querySelector('h3')?c.querySelector('h3').textContent:'');if(t)i.title=t;});}
+addEventListener('load',tt);SITE.then(function(){setTimeout(tt,500);});
+/* spam check (Cloudflare Turnstile) when keys are set */
+SITE.then(function(s){if(!s||!s.turnstile)return;
+  window.saTS=function(){D.querySelectorAll('#lead,#ord-form').forEach(function(f){var w=D.createElement('div');w.className='full';f.insertBefore(w,f.querySelector('#lead-msg,#ord-msg'));
+    var id=turnstile.render(w,{sitekey:s.turnstile,theme:'dark'});f.addEventListener('submit',function(){setTimeout(function(){turnstile.reset(id);},3000);});});};
+  var sc=D.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=saTS';sc.async=true;D.head.appendChild(sc);});
 /* menu: lock page scroll, stagger links */
 var nv=D.getElementById('nav');
 if(nv){nv.querySelectorAll('a').forEach(function(a,i){a.style.setProperty('--i',i);});

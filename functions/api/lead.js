@@ -12,6 +12,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   let d;
   try { d = await request.json(); } catch { return json({ error: "Invalid request" }, 400); }
   if (d.company) return json({ ok: true }); // honeypot
+  if (env.TURNSTILE_SECRET) { // spam check, active once the secret is set
+    const v = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: String(d["cf-turnstile-response"] || d.token || ""), remoteip: request.headers.get("CF-Connecting-IP") || "" }) }).then((r) => r.json()).catch(() => ({}));
+    if (!v.success) return json({ error: "Please complete the spam check" }, 400);
+  }
 
   const name = String(d.name || "").trim().slice(0, 80);
   const phone = String(d.phone || "").trim().slice(0, 20);

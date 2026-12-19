@@ -91,3 +91,10 @@ wrangler.toml      Cloudflare config (D1 binding)
 
 ## Contact, WhatsApp and social links
 Run `npm run db:settings` once. Then edit email, WhatsApp number, WhatsApp message and social links at `/admin/settings`. Changes show on the site within about a minute.
+
+## Security and growth setup (do once)
+1. `npm run secret:salt`: set a long random HASH_SALT (hides visitor IPs properly).
+2. Spam check: Cloudflare dashboard > Turnstile > add a widget for your domain. Add `TURNSTILE_SITEKEY` under Settings > Variables and run `npm run secret:turnstile` for the secret. Forms get the check automatically.
+3. Admin lock: Zero Trust > Access > Applications > add `yourdomain/admin*` and allow only your email. Free for up to 50 users.
+4. Email alerts: verify your domain in Resend, then set FROM_EMAIL to an address on it.
+5. Custom domain: `npm run domain https://yourdomain.com`, then deploy.
