@@ -1,0 +1,90 @@
+# Scaleara website
+
+Static site in `public/`, contact-form API in `functions/api/lead.js`, lead dashboard in `functions/admin/`, leads stored in Cloudflare D1.
+Hosting: GitHub + Cloudflare Pages (auto-deploys on every push).
+
+## A. One-time setup on your computer
+1. Install Node.js (LTS) from nodejs.org and Git from git-scm.com.
+2. Unzip this project, open a terminal in the `scaleara` folder, run:
+   ```
+   npm install
+   npx wrangler login
+   ```
+3. Set your WhatsApp number (country code + number, digits only):
+   ```
+   npm run configure -- 919876543210
+   ```
+
+## B. Create the database
+```
+npm run db:create
+```
+Copy the `database_id` it prints into `wrangler.toml` (replace `PASTE_YOUR_DATABASE_ID_HERE`). Then:
+```
+npm run db:init
+```
+(If you used the older basic version before, run `npm run db:upgrade` instead.)
+
+## C. Put the code on GitHub
+1. Go to github.com/new, name it `scaleara`, keep it Private, do NOT add a README, click Create.
+2. In your project folder:
+   ```
+   git init
+   git add .
+   git commit -m "Initial commit"
+   git branch -M main
+   git remote add origin https://github.com/YOUR-USERNAME/scaleara.git
+   git push -u origin main
+   ```
+   GitHub no longer accepts your account password for pushing. Easiest options: install GitHub Desktop and sign in, or install GitHub CLI and run `gh auth login` before `git push`.
+
+## D. Deploy with Cloudflare Pages (Git integration)
+1. Cloudflare dashboard > Workers & Pages > Create application > Pages > Connect to Git.
+2. Authorize GitHub, pick the `scaleara` repo, click Begin setup.
+3. Project name: `scaleara`. Production branch: `main`. Framework preset: None.
+   Build command: leave empty. Build output directory: `public`. Click Save and Deploy.
+4. Open Settings > Bindings > Add > D1 database. Variable name `DB`, choose `scaleara-leads`. (Skip if it already shows up from `wrangler.toml`.)
+5. Add secrets (from your terminal, after the project exists):
+   ```
+   npm run secret:admin
+   npm run secret:email        # optional, needs a free Resend account
+   ```
+   For email alerts also add plain variables in Settings > Variables: `NOTIFY_EMAIL` and `FROM_EMAIL`.
+6. Deployments > Retry deployment (a binding or secret only applies to the next deployment).
+
+Note: a project connected to Git cannot be switched to Direct Upload later. Pick one method.
+
+## E. Custom domain
+Pages project > Custom domains > Set up a domain > `scaleara.com` and `www.scaleara.com`. If the domain is not on Cloudflare, add the DNS records Cloudflare shows you at your registrar.
+
+## F. Updating the site later
+Edit files, then:
+```
+git add .
+git commit -m "Update pricing"
+git push
+```
+Cloudflare redeploys automatically in about a minute. Every other branch and pull request gets its own preview link.
+
+## G. Before you announce the site
+```
+npm run check
+```
+Fix everything it lists (pricing, testimonials, work cards, `[DATE]`). Then send a test enquiry and check `https://scaleara.com/admin` (any username, password = ADMIN_PASSWORD). Enable Cloudflare Web Analytics (free), submit `sitemap.xml` in Google Search Console, create a Google Business Profile.
+
+## Editing content
+- Text: `public/index.html`. Hindi texts are in the `HI` list inside the script at the bottom. If you change an English sentence, change the same sentence in `HI`, otherwise it stays English in Hindi mode.
+- Case studies: copy `public/work/example.html` for each project and link the matching card on the home page.
+- Share the Hindi version directly with `https://scaleara.com/?lang=hi`.
+- See leads: `npm run leads` or the `/admin` page.
+
+## Folder map
+```
+public/            index.html, privacy, terms, 404, work/example.html, favicon, robots, sitemap, _headers
+functions/api/     lead.js    POST /api/lead (validation, rate limit, email alert)
+functions/admin/   password-protected leads dashboard and CSV export
+scripts/           check.mjs (find placeholders), configure.mjs (set WhatsApp number)
+migrations/        SQL to upgrade an older database
+schema.sql         leads table
+wrangler.toml      Cloudflare config (D1 binding)
+```

@@ -1,0 +1,5 @@
+ADMIN_PASSWORD=choose-a-long-password
+RESEND_API_KEY=
+NOTIFY_EMAIL=you@example.com
+FROM_EMAIL=Scaleara <hello@scaleara.com>
+HASH_SALT=any-random-text

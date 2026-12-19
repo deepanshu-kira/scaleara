@@ -1,0 +1,21 @@
+{
+  "name": "scaleara",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler pages dev public --d1 DB=scaleara-leads",
+    "db:create": "wrangler d1 create scaleara-leads",
+    "db:init": "wrangler d1 execute scaleara-leads --remote --file=schema.sql",
+    "db:init:local": "wrangler d1 execute scaleara-leads --local --file=schema.sql",
+    "leads": "wrangler d1 execute scaleara-leads --remote --command \"SELECT id, name, phone, service, message, created_at FROM leads ORDER BY id DESC LIMIT 50\"",
+    "deploy": "wrangler pages deploy public --project-name=scaleara",
+    "db:upgrade": "wrangler d1 execute scaleara-leads --remote --file=migrations/001_upgrade_from_basic.sql",
+    "secret:admin": "wrangler pages secret put ADMIN_PASSWORD --project-name=scaleara",
+    "secret:email": "wrangler pages secret put RESEND_API_KEY --project-name=scaleara",
+    "configure": "node scripts/configure.mjs",
+    "check": "node scripts/check.mjs",
+    "check:strict": "node scripts/check.mjs --strict"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

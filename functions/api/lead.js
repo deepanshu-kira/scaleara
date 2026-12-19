@@ -1,0 +1,51 @@
+// POST /api/lead: validates, rate-limits, saves to D1, optionally emails you (Resend).
+const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))]
+  .map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+
+export async function onRequestPost({ request, env, waitUntil }) {
+  const origin = request.headers.get("Origin");
+  if (origin && new URL(origin).host !== new URL(request.url).host) return json({ error: "Not allowed" }, 403);
+
+  let d;
+  try { d = await request.json(); } catch { return json({ error: "Invalid request" }, 400); }
+  if (d.company) return json({ ok: true }); // honeypot
+
+  const name = String(d.name || "").trim().slice(0, 80);
+  const phone = String(d.phone || "").trim().slice(0, 20);
+  const email = String(d.email || "").trim().slice(0, 120);
+  const service = String(d.service || "").trim().slice(0, 60);
+  const message = String(d.message || "").trim().slice(0, 1000);
+  const source = String(d.source || "").trim().slice(0, 200);
+
+  if (!name || phone.replace(/\D/g, "").length < 10) return json({ error: "Please enter your name and a valid phone number" }, 400);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Please enter a valid email" }, 400);
+  if (!env.DB) return json({ error: "Database not connected" }, 500);
+
+  const ipHash = await sha((request.headers.get("CF-Connecting-IP") || "unknown") + (env.HASH_SALT || "scaleara"));
+  try {
+    const recent = await env.DB.prepare(
+      "SELECT COUNT(*) AS c FROM leads WHERE ip_hash = ?1 AND created_at > datetime('now','-1 hour')"
+    ).bind(ipHash).first();
+    if (recent && recent.c >= 3) return json({ error: "Too many enquiries. Please try again later" }, 429);
+
+    await env.DB.prepare(
+      "INSERT INTO leads (name, phone, email, service, message, source, ip_hash) VALUES (?1,?2,?3,?4,?5,?6,?7)"
+    ).bind(name, phone, email, service, message, source, ipHash).run();
+  } catch (e) {
+    return json({ error: "Could not save your enquiry" }, 500);
+  }
+
+  if (env.RESEND_API_KEY && env.NOTIFY_EMAIL) {
+    const html = `<h2>New enquiry</h2><p><b>${esc(name)}</b><br>${esc(phone)}<br>${esc(email)}</p><p><b>${esc(service)}</b></p><p>${esc(message)}</p>`;
+    waitUntil(fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: env.FROM_EMAIL || "Scaleara <onboarding@resend.dev>", to: [env.NOTIFY_EMAIL], subject: `New enquiry: ${name}`, html }),
+    }).catch(() => {}));
+  }
+  return json({ ok: true });
+}
+
+export const onRequest = () => json({ error: "Method not allowed" }, 405);

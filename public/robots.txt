@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://scaleara.com/sitemap.xml

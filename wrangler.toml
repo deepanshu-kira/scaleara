@@ -1,0 +1,8 @@
+name = "scaleara"
+pages_build_output_dir = "public"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "scaleara-leads"
+database_id = "PASTE_YOUR_DATABASE_ID_HERE"
