@@ -489,10 +489,12 @@ document.getElementById('lang').addEventListener('click',function(){setLang(lang
 
 (function(){
   function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function cover(t){var k=String(t).toLowerCase().trim(),SH={'itraveda':['https://itravedafragrance.in/img/p-78ed9a32-29bc-4a4b-8b76-b688384791ec-sm.webp', 'https://itravedafragrance.in/img/p-2d906525-9898-46ad-8936-0377a9d8d850-sm.webp', 'https://itravedafragrance.in/img/p-1e9d7e92-cd6d-4aeb-a8ed-4b4000b2048a-sm.webp', 'https://itravedafragrance.in/img/p-6dc71767-15d5-4c4b-bd52-15f2c5918ca5-sm.webp'],'hotel kathauta view':['https://hotelkathautaview.com/assets/hotel-front.jpg']},L=SH[k]||[],h=0,i;for(i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%360;
+    return '<div class="mock" style="--h:'+h+'"><b><i></i><i></i><i></i></b><span>'+esc(t)+'</span></div>'+(L.length?'<div class="cv">'+L.map(function(u){return '<img src="'+u+'" alt="" loading="lazy" onerror="this.parentNode.style.background=\'none\';this.remove()">';}).join('')+'</div>':'');}
   fetch('/api/work').then(function(r){return r.ok?r.json():null;}).then(function(list){
     if(!list||!list.length)return;
     document.getElementById('work-list').innerHTML=list.map(function(x){
-      var inner='<div class="shot">'+(x.image?'<img src="'+esc(x.image)+'" alt="'+esc(x.title+(x.category?' - '+x.category:''))+'" loading="lazy" width="1200" height="750">':'')+'</div><h3>'+esc(x.title)+'</h3>'+(x.category?'<p>'+esc(x.category)+'</p>':'')+(x.description?'<p>'+esc(x.description)+'</p>':'');
+      var inner='<div class="shot">'+(x.image?'<img src="'+esc(x.image)+'" alt="'+esc(x.title+(x.category?' - '+x.category:''))+'" loading="lazy" width="1200" height="750">':cover(x.title))+'</div><h3>'+esc(x.title)+'</h3>'+(x.category?'<p>'+esc(x.category)+'</p>':'')+(x.description?'<p>'+esc(x.description)+'</p>':'');
       if(!x.url)return '<div class="wk">'+inner+'</div>';
       var ext=/^https?:/.test(x.url);
       return '<a class="wk" href="'+esc(x.url)+'"'+(ext?' target="_blank" rel="noopener"':'')+'>'+inner+'</a>';

@@ -84,3 +84,10 @@ body:not(.has-reviews) #reviews{display:none}
 .mock span{margin:auto;padding:0 18px 36px;text-align:center;font:700 clamp(28px,4vw,46px)/1.05 var(--display);letter-spacing:-.02em;color:#fff}
 .work .wk:hover h3{color:var(--ember)}
 .shot.pics{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;background:#590007}
+
+.work .shot{position:relative}
+.shot .cv{position:absolute;inset:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;background:#590007}
+.shot .cv img{width:100%;height:100%;object-fit:cover;display:block}
+.work a.wk[href^="/work/"] .shot::after{content:"View case study";position:absolute;right:14px;bottom:14px;z-index:2;background:var(--ember);color:#160905;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transform:translateY(12px);transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
+.work a.wk:hover .shot::after{opacity:1;transform:none}
+@media (hover:none){.work a.wk[href^="/work/"] .shot::after{opacity:1;transform:none}}
