@@ -5,13 +5,14 @@ const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))]
   .map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
 
-export async function onRequestPost({ request, env, waitUntil }) {
+export async function onRequestPost(context) {
+  const { request, env } = context;
   const origin = request.headers.get("Origin");
   if (origin && new URL(origin).host !== new URL(request.url).host) return json({ error: "Not allowed" }, 403);
 
   let d;
   try { d = await request.json(); } catch { return json({ error: "Invalid request" }, 400); }
-  if (d.company) return json({ ok: true }); // honeypot
+  if (d.hp_extra) return json({ ok: true }); // honeypot
   if (env.TURNSTILE_SECRET) { // spam check, active once the secret is set
     const v = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: String(d["cf-turnstile-response"] || d.token || ""), remoteip: request.headers.get("CF-Connecting-IP") || "" }) }).then((r) => r.json()).catch(() => ({}));
     if (!v.success) return json({ error: "Please complete the spam check" }, 400);
@@ -46,7 +47,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const to = st.notify_email || env.NOTIFY_EMAIL || st.email;
   if (env.RESEND_API_KEY && to) {
     const html = `<h2>New enquiry</h2><p><b>${esc(name)}</b><br>${esc(phone)}<br>${esc(email)}</p><p><b>${esc(service)}</b></p><p>${esc(message)}</p>`;
-    waitUntil(fetch("https://api.resend.com/emails", {
+    context.waitUntil(fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from: env.FROM_EMAIL || "ScaleAra <onboarding@resend.dev>", to: [to], subject: `New enquiry: ${name}`, html }),
