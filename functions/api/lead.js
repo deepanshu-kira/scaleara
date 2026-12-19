@@ -57,7 +57,7 @@ export async function onRequestPost(context) {
       method: "POST",
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from: env.FROM_EMAIL || "ScaleAra <onboarding@resend.dev>", to: [to], subject: `New enquiry: ${name}`, html }),
-    }).catch(() => {}));
+    }).then(async (r) => { if (!r.ok) console.error("Resend rejected the email:", r.status, await r.text()); }).catch((e) => console.error("Resend request failed:", e && e.message)));
   }
   return json({ ok: true });
 }

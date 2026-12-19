@@ -100,6 +100,6 @@ Run `npm run db:settings` once. Then edit email, WhatsApp number, WhatsApp messa
 5. Custom domain: `npm run domain https://yourdomain.com`, then deploy.
 
 ## Troubleshooting
-- Duplicate cards in Selected work: run `npm run db:dedupe` once.
+- Email alerts missing: open Resend > Emails (Logs) and read the error. The domain in FROM_EMAIL must show Verified in Resend > Domains.
 - Spam check: open `https://yourdomain/api/site`. If `"turnstile"` is empty, the site key variable is not reaching the site and the check stays off. Fill it in Settings > Variables (or `[vars]` in wrangler.toml) and deploy again.
 - Add every hostname you test on (for example `yourdomain` and `www.yourdomain`) to the Turnstile widget.

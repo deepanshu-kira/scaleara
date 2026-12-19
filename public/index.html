@@ -501,7 +501,7 @@ document.getElementById('lang').addEventListener('click',function(){setLang(lang
       var inner='<div class="shot">'+(x.image?'<img src="'+esc(x.image)+'" alt="'+esc(x.title+(x.category?' - '+x.category:''))+'" loading="lazy" width="1200" height="750">':cover(x.title))+'</div><h3>'+esc(x.title)+'</h3>'+(x.category?'<p>'+esc(x.category)+'</p>':'')+(x.description?'<p>'+esc(x.description)+'</p>':'');
       if(!x.url)return '<div class="wk">'+inner+'</div>';
       var ext=/^https?:/.test(x.url);
-      return '<a class="wk" href="'+esc(x.url)+'"'+(ext?' target="_blank" rel="noopener"':'')+' title="'+inner+'">'+inner+'</a>';
+      return '<a class="wk" href="'+esc(x.url)+'"'+(ext?' target="_blank" rel="noopener"':'')+' title="'+esc(x.title)+'">'+inner+'</a>';
     }).join('');
     document.body.classList.add('has-work');
   }).catch(function(){});
