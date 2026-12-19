@@ -23,7 +23,8 @@
     "db:showcase": "wrangler d1 execute scaleara-leads --remote --file=migrations/007_showcase.sql",
     "secret:salt": "wrangler pages secret put HASH_SALT --project-name=scaleara",
     "secret:turnstile": "wrangler pages secret put TURNSTILE_SECRET --project-name=scaleara",
-    "db:work": "wrangler d1 execute scaleara-leads --remote --file=migrations/004_work.sql"
+    "db:work": "wrangler d1 execute scaleara-leads --remote --file=migrations/004_work.sql",
+    "db:dedupe": "wrangler d1 execute scaleara-leads --remote --file=migrations/008_dedupe_work.sql"
   },
   "devDependencies": {
     "wrangler": "^4"

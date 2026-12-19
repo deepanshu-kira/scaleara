@@ -98,3 +98,8 @@ Run `npm run db:settings` once. Then edit email, WhatsApp number, WhatsApp messa
 3. Admin lock: Zero Trust > Access > Applications > add `yourdomain/admin*` and allow only your email. Free for up to 50 users.
 4. Email alerts: verify your domain in Resend, then set FROM_EMAIL to an address on it.
 5. Custom domain: `npm run domain https://yourdomain.com`, then deploy.
+
+## Troubleshooting
+- Duplicate cards in Selected work: run `npm run db:dedupe` once.
+- Spam check: open `https://yourdomain/api/site`. If `"turnstile"` is empty, the site key variable is not reaching the site and the check stays off. Fill it in Settings > Variables (or `[vars]` in wrangler.toml) and deploy again.
+- Add every hostname you test on (for example `yourdomain` and `www.yourdomain`) to the Turnstile widget.

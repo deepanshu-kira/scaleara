@@ -13,9 +13,15 @@ export async function onRequestPost(context) {
   let d;
   try { d = await request.json(); } catch { return json({ error: "Invalid request" }, 400); }
   if (d.hp_extra) return json({ ok: true }); // honeypot
-  if (env.TURNSTILE_SECRET) { // spam check, active once the secret is set
-    const v = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: String(d["cf-turnstile-response"] || d.token || ""), remoteip: request.headers.get("CF-Connecting-IP") || "" }) }).then((r) => r.json()).catch(() => ({}));
-    if (!v.success) return json({ error: "Please complete the spam check" }, 400);
+  if (env.TURNSTILE_SECRET && env.TURNSTILE_SITEKEY) { // spam check, active only when BOTH keys are set
+    const token = String(d["cf-turnstile-response"] || d.token || "");
+    if (!token) return json({ error: "Please wait for the spam check to finish, then press Send again" }, 400);
+    const v = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token, remoteip: request.headers.get("CF-Connecting-IP") || "" }) }).then((r) => r.json()).catch(() => ({}));
+    if (!v.success) {
+      const codes = v["error-codes"] || [];
+      if (codes.includes("invalid-input-secret") || codes.includes("missing-input-secret")) return json({ error: "Spam check is not set up correctly" }, 500);
+      return json({ error: "Please complete the spam check" }, 400);
+    }
   }
 
   const name = String(d.name || "").trim().slice(0, 80);

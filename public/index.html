@@ -450,6 +450,8 @@ document.getElementById('lead').addEventListener('submit',async function(e){
   var f=e.target,m=document.getElementById('lead-msg'),b=f.querySelector('button');
   var d=Object.fromEntries(new FormData(f));d.source=((location.search||'direct')+(document.referrer?' ref:'+document.referrer:'')).slice(0,200);
   if(!d.name.trim()||d.phone.replace(/\D/g,'').length<10){m.className='err';m.textContent=T('Please enter your name and a valid phone number.','कृपया अपना नाम और सही फ़ोन नंबर लिखें।');return;}
+  var tk=f.querySelector('[name="cf-turnstile-response"]');
+  if(tk&&!tk.value){m.className='err';m.textContent=T('Please wait for the spam check to finish, then press Send again.','कृपया स्पैम जाँच पूरी होने दें, फिर दोबारा Send दबाएँ।');return;}
   b.disabled=true;m.className='';m.textContent=T('Sending...','भेज रहे हैं...');
   try{
     var r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
