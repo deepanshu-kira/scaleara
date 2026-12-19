@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api/lead
 
-Sitemap: https://scaleara.pages.dev/sitemap.xml
+Sitemap: https://www.scaleara.in/sitemap.xml
