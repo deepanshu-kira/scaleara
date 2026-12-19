@@ -7,6 +7,7 @@ const checks = [
   [/\[DATE\]/, "[DATE] in legal pages"],
   [/Add a real client review here/, "Testimonial placeholder"],
   [/Client name/, "Work card placeholder (Client name)"],
+  [/hello@scaleara\.com/, "Old email still present"],
   [/PASTE_YOUR_DATABASE_ID_HERE/, "D1 database_id missing in wrangler.toml"],
 ];
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });

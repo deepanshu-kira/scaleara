@@ -88,3 +88,6 @@ migrations/        SQL to upgrade an older database
 schema.sql         leads table
 wrangler.toml      Cloudflare config (D1 binding)
 ```
+
+## Contact, WhatsApp and social links
+Run `npm run db:settings` once. Then edit email, WhatsApp number, WhatsApp message and social links at `/admin/settings`. Changes show on the site within about a minute.

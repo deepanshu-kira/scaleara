@@ -24,7 +24,7 @@ export function page(title, active, body) {
   const tab = (href, label, key) => `<a href="${href}"${active === key ? ' class="on"' : ""}>${label}</a>`;
   return new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)} – ScaleAra Admin</title><style>${CSS}</style></head><body>
 <header><span class="logo">Scale<i>Ara</i> <span class="muted" style="font-weight:400;font-size:14px">Admin</span></span>
-<nav>${tab("/admin", "Leads", "leads")}${tab("/admin/plans", "Plans &amp; pricing", "plans")}${tab("/admin/work", "Selected work", "work")}<a href="/" target="_blank" rel="noopener">View site</a></nav>
+<nav>${tab("/admin", "Leads", "leads")}${tab("/admin/plans", "Plans &amp; pricing", "plans")}${tab("/admin/work", "Selected work", "work")}${tab("/admin/settings", "Contact &amp; social", "settings")}<a href="/" target="_blank" rel="noopener">View site</a></nav>
 <form method="post" action="/admin/logout"><button class="lnk" type="submit">Log out</button></form></header>
 <main>${body}</main></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
 }

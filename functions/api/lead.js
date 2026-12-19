@@ -1,3 +1,4 @@
+import { getSettings } from "../_lib/settings.js";
 // POST /api/lead: validates, rate-limits, saves to D1, optionally emails you (Resend).
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -37,12 +38,14 @@ export async function onRequestPost({ request, env, waitUntil }) {
     return json({ error: "Could not save your enquiry" }, 500);
   }
 
-  if (env.RESEND_API_KEY && env.NOTIFY_EMAIL) {
+  const st = await getSettings(env);
+  const to = st.notify_email || env.NOTIFY_EMAIL || st.email;
+  if (env.RESEND_API_KEY && to) {
     const html = `<h2>New enquiry</h2><p><b>${esc(name)}</b><br>${esc(phone)}<br>${esc(email)}</p><p><b>${esc(service)}</b></p><p>${esc(message)}</p>`;
     waitUntil(fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: env.FROM_EMAIL || "ScaleAra <onboarding@resend.dev>", to: [env.NOTIFY_EMAIL], subject: `New enquiry: ${name}`, html }),
+      body: JSON.stringify({ from: env.FROM_EMAIL || "ScaleAra <onboarding@resend.dev>", to: [to], subject: `New enquiry: ${name}`, html }),
     }).catch(() => {}));
   }
   return json({ ok: true });
