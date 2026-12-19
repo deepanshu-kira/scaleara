@@ -1,17 +1,29 @@
 (function(){
 var D=document,H=D.documentElement,fine=matchMedia('(pointer:fine)').matches,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 H.classList.add('js');
+/* mobile action dock */
+if(D.querySelector('.hero')){var dk=D.createElement('div');dk.className='dock';dk.innerHTML='<a class="dw" href="https://wa.me/918887730348">WhatsApp</a><a href="#contact">Send enquiry</a><a href="mailto:scaleara@gmail.com">Email</a>';D.body.appendChild(dk);
+  new IntersectionObserver(function(e){dk.classList.toggle('show',!e[0].isIntersecting);}).observe(D.querySelector('.hero'));
+  new IntersectionObserver(function(e){dk.classList.toggle('away',e[0].isIntersecting);},{threshold:.2}).observe(D.getElementById('contact'));}
+/* plan buttons pre-fill the enquiry form */
+D.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.plan a[href="#contact"]');if(!a)return;var n=a.closest('.plan').querySelector('h3').textContent.trim(),m=D.getElementById('m');
+  if(m&&!m.value)m.value="I am interested in the "+n+" plan.";});
+/* client reviews added from the admin panel */
+fetch('/api/reviews').then(function(r){return r.ok?r.json():null;}).then(function(l){var q=D.querySelector('#reviews .quotes');if(!l||!l.length||!q)return;
+  q.innerHTML=l.map(function(x){return '<blockquote>'+esc(x.quote)+'<cite>'+esc(x.name)+(x.business?', '+esc(x.business):'')+'</cite></blockquote>';}).join('');D.body.classList.add('has-reviews');}).catch(function(){});
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 /* contact + social settings from the admin panel (cached for instant paint) */
 function apply(s){
   if(!s)return;window.SA=s;
+  var dw=D.querySelector('.dock .dw');if(dw)dw.style.display=s.waFloat?'':'none';
+  function vcf(s){return URL.createObjectURL(new Blob(['BEGIN:VCARD','VERSION:3.0','FN:ScaleAra','ORG:ScaleAra','TEL;TYPE=CELL:+'+s.whatsapp,'EMAIL:'+s.email,'URL:'+location.origin,'END:VCARD'].join('\r\n'),{type:'text/vcard'}));}
   var wa='https://wa.me/'+s.whatsapp+(s.waMessage?'?text='+encodeURIComponent(s.waMessage):'');
   D.querySelectorAll('a[href^="https://wa.me/"]').forEach(function(a){a.href=wa;});
   D.querySelectorAll('a[href^="mailto:"]').forEach(function(a){a.href='mailto:'+s.email;if(a.textContent.indexOf('@')>-1)a.textContent=s.email;});
   var w=D.querySelector('.wa');if(w)w.style.display=s.waFloat?'':'none';
   var d=D.querySelector('.direct');
   if(d){Array.prototype.slice.call(d.children,2).forEach(function(l){l.remove();});
-    s.socials.forEach(function(x){var l=D.createElement('li');l.innerHTML='<span>'+esc(x.label)+'</span><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.url.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))+'</a>';d.appendChild(l);});}
+    s.socials.forEach(function(x){var l=D.createElement('li');l.innerHTML='<span>'+esc(x.label)+'</span><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.url.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))+'</a>';d.appendChild(l);});var vl=D.createElement('li');vl.innerHTML='<span>Contact card</span><a href="'+vcf(s)+'" download="ScaleAra.vcf">Save to phone</a>';d.appendChild(vl);}
   var fb=Array.prototype.find.call(D.querySelectorAll('footer b'),function(b){return(b.dataset.en||b.textContent).trim()==='Follow';});
   if(fb){var c=fb.parentNode;Array.prototype.slice.call(c.querySelectorAll('a')).forEach(function(a){a.remove();});
     s.socials.forEach(function(x){var a=D.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.textContent=x.label;c.appendChild(a);});c.style.display=s.socials.length?'':'none';}
@@ -32,6 +44,26 @@ function onS(){
   if(steps){var b=steps.getBoundingClientRect();steps.style.setProperty('--p',clamp((innerHeight*.7-b.top)/b.height));}
 }
 addEventListener('scroll',onS,{passive:true});onS();
+/* plan finder + centred popular plan on mobile */
+var pls=D.getElementById('plans');
+function mid(c,p){if(c.scrollWidth>c.clientWidth)c.scrollTo({left:p.offsetLeft-(c.clientWidth-p.clientWidth)/2,behavior:'smooth'});}
+if(pls){new MutationObserver(function(){var h=pls.querySelector('.hot');if(h)pls.scrollLeft=h.offsetLeft-(pls.clientWidth-h.clientWidth)/2;}).observe(pls,{childList:true});
+  var ph=D.querySelector('#pricing .wrap h2');
+  if(ph){var pf=D.createElement('div'),Q=[['Just want to see a sample','demo'],['A website for my shop','starter'],['Website, social media and marketplaces','growth'],['More than one business','ultra'],['Online and offline shop','custom'],['Tap-to-open NFC tags','nfc']];
+    pf.className='pf';pf.innerHTML='<p>Not sure which plan fits? Pick what sounds like you.</p><div>'+Q.map(function(q){return '<button type="button" data-k="'+q[1]+'">'+q[0]+'</button>';}).join('')+'</div>';
+    ph.parentNode.insertBefore(pf,ph.nextSibling);
+    pf.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+      pf.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});
+      var pl=Array.prototype.find.call(pls.querySelectorAll('.plan'),function(p){return p.querySelector('h3').textContent.toLowerCase().indexOf(b.dataset.k)>-1;});
+      if(!pl)return;pls.querySelectorAll('.pick').forEach(function(p){p.classList.remove('pick');});pl.classList.add('pick');
+      mid(pls,pl);pl.scrollIntoView({behavior:'smooth',block:'center'});});}}
+var wl=D.getElementById('work-list'),SH={'itraveda':['https://itravedafragrance.in/img/p-78ed9a32-29bc-4a4b-8b76-b688384791ec-sm.webp', 'https://itravedafragrance.in/img/p-2d906525-9898-46ad-8936-0377a9d8d850-sm.webp', 'https://itravedafragrance.in/img/p-1e9d7e92-cd6d-4aeb-a8ed-4b4000b2048a-sm.webp', 'https://itravedafragrance.in/img/p-6dc71767-15d5-4c4b-bd52-15f2c5918ca5-sm.webp'],'hotel kathauta view':['https://hotelkathautaview.com/assets/hotel-front.jpg']};
+function mock(s,t){var h=0,i;for(i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%360;s.style.setProperty('--h',h);s.innerHTML='<div class="mock"><b><i></i><i></i><i></i></b><span>'+esc(t)+'</span></div>';}
+function fill(){wl.querySelectorAll('.shot').forEach(function(s){if(s.querySelector('img,.mock'))return;var t=(s.parentNode.querySelector('h3')||{}).textContent||'',L=SH[t.toLowerCase().trim()];
+  if(!L)return mock(s,t);
+  s.classList.add('pics');s.innerHTML=L.map(function(u){return '<img src="'+u+'" alt="" loading="lazy">';}).join('');
+  s.addEventListener('error',function(e){if(e.target.tagName==='IMG'){e.target.remove();if(!s.querySelector('img'))mock(s,t);}},true);});}
+if(wl){fill();new MutationObserver(fill).observe(wl,{childList:true});}
 if(!hero)return;
 
 /* services rows light up when they cross the middle of the screen */
@@ -69,5 +101,6 @@ if(tr){var items=['Websites','Social media','SEO','Marketplaces','NFC tags','Sho
 if(fine){var g=D.createElement('div');g.className='glow';D.body.appendChild(g);
   addEventListener('pointermove',function(e){g.style.transform='translate3d('+e.clientX+'px,'+e.clientY+'px,0)';},{passive:true});
   D.addEventListener('pointermove',function(e){var b=e.target.closest&&e.target.closest('.btn');if(!b)return;var r=b.getBoundingClientRect();b.style.transform='translate('+(e.clientX-r.left-r.width/2)*.2+'px,'+(e.clientY-r.top-r.height/2)*.3+'px)';});
+  D.addEventListener('pointermove',function(e){var p=e.target.closest&&e.target.closest('.plan');if(!p)return;var r=p.getBoundingClientRect();p.style.setProperty('--mx',(e.clientX-r.left)+'px');p.style.setProperty('--my',(e.clientY-r.top)+'px');});
   D.addEventListener('pointerout',function(e){var b=e.target.closest&&e.target.closest('.btn');if(b)b.style.transform='';});}
 })();

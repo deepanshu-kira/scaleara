@@ -45,7 +45,7 @@ export async function onRequestGet({ request, env }) {
     const rows = results.map((r) => {
       const wa = String(r.phone).replace(/\D/g, "").replace(/^(\d{10})$/, "91$1");
       return `<tr><td>${ist(r.created_at)}</td><td><b>${esc(r.name)}</b><br><span class="s s-${esc(r.status)}">${esc(r.status)}</span></td>
-<td><a href="tel:${esc(r.phone)}">${esc(r.phone)}</a><br><a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>${r.email ? `<br><span class="muted">${esc(r.email)}</span>` : ""}</td>
+<td><a href="tel:${esc(r.phone)}">${esc(r.phone)}</a><br><a href="https://wa.me/${esc(wa)}?text=${encodeURIComponent("Hi " + r.name + ", this is ScaleAra. Thanks for your enquiry about " + (r.service || "our services") + ".")}" target="_blank" rel="noopener">WhatsApp</a>${r.email ? `<br><span class="muted">${esc(r.email)}</span>` : ""}</td>
 <td>${esc(r.service)}</td><td class="m">${esc(r.message)}</td>
 <td><form method="post"><input type="hidden" name="action" value="status"><input type="hidden" name="id" value="${r.id}"><input type="hidden" name="back" value="${backTo}">
 <select name="status" onchange="this.form.submit()" aria-label="Status">${STATUS.map((s) => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select></form></td>

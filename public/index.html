@@ -319,7 +319,7 @@ dialog.ord .x:hover{color:var(--bone)}#ord-msg{grid-column:1/-1;margin:0;font-si
     </div>
   </section>
 
-  <section class="alt">
+  <section class="alt" id="reviews">
     <div class="wrap">
       <h2>What clients say.</h2>
       <div class="quotes">
@@ -453,7 +453,7 @@ document.getElementById('lead').addEventListener('submit',async function(e){
     var r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
     var j=await r.json();
     if(!r.ok)throw new Error(j.error||'Something went wrong');
-    f.reset();m.className='ok';m.textContent=T('Thanks! We will contact you within 24 hours.','धन्यवाद! हम 24 घंटे में आपसे संपर्क करेंगे।');
+    f.reset();m.className='ok';m.textContent=T('Thanks! We will contact you within 24 hours.','धन्यवाद! हम 24 घंटे में आपसे संपर्क करेंगे।');m.insertAdjacentHTML('beforeend',' <a href="https://wa.me/'+(window.SA?SA.whatsapp:'918887730348')+'" style="color:var(--ember)">'+T('Message us on WhatsApp for a faster reply','जल्दी जवाब के लिए WhatsApp करें')+'</a>');
   }catch(err){m.className='err';m.textContent=err.message+T('. Please try WhatsApp instead.','। कृपया WhatsApp पर संपर्क करें।');}
   b.disabled=false;
 });
