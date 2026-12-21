@@ -46,24 +46,24 @@ Upgrade to a full plan later',0,'Get a demo',2,1,3998,''),
   ('Starter',7999,'one-time','For shops and small brands that need to be online.','1 website','Up to 5-page website
 Mobile friendly and fast
 WhatsApp and call buttons
-Google Maps and basic SEO',0,'Get a quote',3,1,15998,''),
+Google Maps and basic SEO',0,'Get a quote',3,1,15998,'Optional: ₹1,999/month for management and maintenance, from the 4th month.'),
   ('Growth',12999,'one-time','For brands that want steady customers online.','Up to 3 websites','Everything in Starter
 Social media management
 Amazon, Flipkart or Meesho store setup
-Monthly report',1,'Get a quote',4,1,25998,''),
+Monthly report',1,'Get a quote',4,1,25998,'Optional: ₹1,999/month for management and maintenance, from the 4th month.'),
   ('Ultra',19999,'one-time','For brands that run more than one business or website.','Up to 5 websites','Everything in Growth
 Advanced SEO and Search Console setup
-Priority support',0,'Get a quote',5,1,39998,''),
+Priority support',0,'Get a quote',5,1,39998,'Optional: ₹1,999/month for management and maintenance, from the 4th month.'),
   ('Business Software',29999,'per year','Billing, stock and inventory software built around how your business works.','Custom software','Custom billing and GST-ready invoices
 Stock and inventory management
 Sales, stock and low-stock reports
 Set up for your products and staff
 Training for your team
-1 year of service and updates included',0,'Get software quote',6,1,59998,'Then ₹1,999/month for management and maintenance, from the 4th month.'),
+Management, maintenance and support included for the full year',0,'Get software quote',6,1,59998,''),
   ('Custom',29999,'one-time','For brands with online and offline shops.','Websites as per your scope','Everything in Ultra
 Shop signage and branding
 QR and payment standees
-Display and packaging',0,'Talk to us',7,1,59998,'')
+Display and packaging',0,'Talk to us',7,1,59998,'Optional: ₹1,999/month for management and maintenance, from the 4th month.')
 ) WHERE (SELECT COUNT(*) FROM plans) = 0;
 CREATE TABLE IF NOT EXISTS work (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

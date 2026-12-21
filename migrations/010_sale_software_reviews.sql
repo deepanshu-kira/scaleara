@@ -6,8 +6,9 @@ Stock and inventory management
 Sales, stock and low-stock reports
 Set up for your products and staff
 Training for your team
-1 year of service and updates included',0,'Get software quote',6,1,59998,'Then ₹1,999/month for management and maintenance, from the 4th month.'
+Management, maintenance and support included for the full year',0,'Get software quote',6,1,59998,''
 WHERE NOT EXISTS (SELECT 1 FROM plans WHERE name='Business Software');
+UPDATE plans SET extra='Optional: ₹1,999/month for management and maintenance, from the 4th month.' WHERE name IN ('Starter','Growth','Ultra','Custom') AND extra='';
 UPDATE plans SET sort=1 WHERE name='NFC Tag';
 UPDATE plans SET sort=2 WHERE name='Demo';
 UPDATE plans SET sort=3 WHERE name='Starter';
