@@ -11,7 +11,7 @@ D.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest(
   if(m&&!m.value)m.value="I am interested in the "+n+" plan.";});
 /* client reviews added from the admin panel */
 SITE.then(function(s){return s&&s.reviews;}).then(function(l){var q=D.querySelector('#reviews .quotes');if(!l||!l.length||!q)return;
-  q.innerHTML=l.map(function(x){return '<blockquote>'+esc(x.quote)+'<cite>'+esc(x.name)+(x.business?', '+esc(x.business):'')+'</cite></blockquote>';}).join('');D.body.classList.add('has-reviews');}).catch(function(){});
+  q.innerHTML=l.map(function(x){var n=Math.min(5,Math.max(1,parseInt(x.rating,10)||5));return '<blockquote><span class="stars" role="img" aria-label="'+n+' out of 5 stars">'+'\u2605'.repeat(n)+'\u2606'.repeat(5-n)+'</span>'+esc(x.quote)+'<cite>'+esc(x.name)+(x.business?', '+esc(x.business):'')+'</cite></blockquote>';}).join('');D.body.classList.add('has-reviews');}).catch(function(){});
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 /* contact + social settings from the admin panel (cached for instant paint) */
 function apply(s){
@@ -39,7 +39,7 @@ function tt(){D.querySelectorAll('a:not([title])').forEach(function(a){var t=(a.
 addEventListener('load',tt);SITE.then(function(){setTimeout(tt,500);});
 /* spam check (Cloudflare Turnstile) when keys are set */
 SITE.then(function(s){if(!s||!s.turnstile)return;
-  window.saTS=function(){D.querySelectorAll('#lead,#ord-form').forEach(function(f){var w=D.createElement('div');w.className='full';f.insertBefore(w,f.querySelector('#lead-msg,#ord-msg'));
+  window.saTS=function(){D.querySelectorAll('#lead,#ord-form,#rv-form').forEach(function(f){var w=D.createElement('div');w.className='full';f.insertBefore(w,f.querySelector('#lead-msg,#ord-msg,#rv-msg'));
     var id=turnstile.render(w,{sitekey:s.turnstile,theme:'dark'});f.addEventListener('submit',function(){setTimeout(function(){turnstile.reset(id);},3000);});});};
   var sc=D.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=saTS';sc.async=true;D.head.appendChild(sc);});
 /* menu: lock page scroll, stagger links */
@@ -60,7 +60,7 @@ var pls=D.getElementById('plans');
 function mid(c,p){if(c.scrollWidth>c.clientWidth)c.scrollTo({left:p.offsetLeft-(c.clientWidth-p.clientWidth)/2,behavior:'smooth'});}
 if(pls){new MutationObserver(function(){var h=pls.querySelector('.hot');if(h)pls.scrollLeft=h.offsetLeft-(pls.clientWidth-h.clientWidth)/2;}).observe(pls,{childList:true});
   var ph=D.querySelector('#pricing .wrap h2');
-  if(ph){var pf=D.createElement('div'),Q=[['Just want to see a sample','demo'],['A website for my shop','starter'],['Website, social media and marketplaces','growth'],['More than one business','ultra'],['Online and offline shop','custom'],['Tap-to-open NFC tags','nfc']];
+  if(ph){var pf=D.createElement('div'),Q=[['Just want to see a sample','demo'],['A website for my shop','starter'],['Website, social media and marketplaces','growth'],['Billing, stock and inventory software','software'],['More than one business','ultra'],['Online and offline shop','custom'],['Tap-to-open NFC tags','nfc']];
     pf.className='pf';pf.innerHTML='<p>Not sure which plan fits? Pick what sounds like you.</p><div>'+Q.map(function(q){return '<button type="button" data-k="'+q[1]+'">'+q[0]+'</button>';}).join('')+'</div>';
     ph.parentNode.insertBefore(pf,ph.nextSibling);
     pf.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;

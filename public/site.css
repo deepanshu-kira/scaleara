@@ -48,7 +48,7 @@ header::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:1
   header nav.open a{opacity:1;transform:none;transition-delay:calc(.18s + var(--i,0)*.06s)}
   header nav a.btn{font-size:18px;margin-top:22px;color:#160905}
 }
-body:not(.has-reviews) #reviews{display:none}
+body:not(.has-reviews) .quotes{display:none}
 .quotes blockquote cite::before{content:"";display:inline-block;width:22px;height:1px;background:var(--ember);vertical-align:middle;margin-right:10px}
 .dock{display:none}
 @media (max-width:860px){
@@ -91,3 +91,22 @@ body:not(.has-reviews) #reviews{display:none}
 .work a.wk[href^="/work/"] .shot::after{content:"View case study";position:absolute;right:14px;bottom:14px;z-index:2;background:var(--ember);color:#160905;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transform:translateY(12px);transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
 .work a.wk:hover .shot::after{opacity:1;transform:none}
 @media (hover:none){.work a.wk[href^="/work/"] .shot::after{opacity:1;transform:none}}
+
+/* New Year sale, discounted plans, review form */
+.plan{position:relative}
+.plan .badge{position:absolute;top:16px;right:16px;background:var(--ember);color:#160905;font-size:12px;font-weight:700;letter-spacing:.04em;padding:5px 11px;border-radius:999px}
+.plan.disc h3{padding-right:88px}
+.plan .pr .mrp{display:block;font-family:var(--body);font-weight:400;font-size:18px;color:var(--ash);text-decoration:line-through;text-decoration-color:var(--ember);margin-bottom:2px}
+.plan .extra{margin:2px 0 14px;padding:9px 12px;border-left:2px solid var(--ember);background:var(--smoke);font-size:14px;line-height:1.45;color:var(--bone)}
+.plan.hot .extra{background:var(--smoke)}
+.sale{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;border:1px dashed var(--ember);border-radius:8px;padding:16px 20px;margin:0 0 26px;background:rgba(255,90,44,.08)}
+.sale b{color:var(--ember);text-transform:uppercase;letter-spacing:.1em;font-size:13px}
+.sale span{font-family:var(--display);font-weight:700;font-size:22px}
+.sale em{font-style:normal;color:var(--ash);font-size:15px;flex:1 1 220px}
+.sale .btn{padding:10px 20px;font-size:15px}
+.sale-pill{display:inline-block;margin:0 0 18px;padding:8px 16px;border:1px solid var(--ember);border-radius:999px;color:var(--bone);font-size:14px;background:rgba(255,90,44,.1)}
+.sale-pill b{color:var(--ember);text-transform:uppercase;letter-spacing:.08em;margin-right:6px}
+.quotes .stars{display:block;color:var(--ember);letter-spacing:3px;font-size:18px;margin-bottom:8px}
+.rv-cta{margin-top:32px}
+#rv-msg{grid-column:1/-1;margin:0;font-size:15px;min-height:22px;color:#ff8a7a}#rv-msg.ok{color:#7ddc8f}
+#rv-form select{width:100%}

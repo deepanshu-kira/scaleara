@@ -103,3 +103,21 @@ Run `npm run db:settings` once. Then edit email, WhatsApp number, WhatsApp messa
 - Email alerts missing: open Resend > Emails (Logs) and read the error. The domain in FROM_EMAIL must show Verified in Resend > Domains.
 - Spam check: open `https://yourdomain/api/site`. If `"turnstile"` is empty, the site key variable is not reaching the site and the check stays off. Fill it in Settings > Variables (or `[vars]` in wrangler.toml) and deploy again.
 - Add every hostname you test on (for example `yourdomain` and `www.yourdomain`) to the Turnstile widget.
+
+## New Year sale, Business Software plan and customer reviews
+Existing database (already live): run these two once, in order, then deploy with `npm run deploy`.
+1. `npm run db:columns` adds the sale price, monthly-charge line and review fields (run only once).
+2. `npm run db:sale` applies 50% off to every plan, adds the Business Software plan (Rs 29,999 per year, then Rs 1,999 per month from the 4th month) and adds the two owner reviews. Safe to run twice.
+
+New database: `npm run db:init` already includes all of this.
+
+- Sale: in `/admin/plans` the "Sale price" is what the customer pays and "Original price" is shown struck out. The New Year Sale banner shows while any plan has an original price above its sale price. Set the original price to 0 to end the sale.
+- Reviews: visitors send a review with the "Write a review" button. It stays hidden until you press "Approve and show" in `/admin/reviews`.
+
+## Google indexing: "Alternate page with proper canonical tag"
+That message meant Google found the same page at more than one address (scaleara.pages.dev, www, /index.html, .html versions, ?lang=hi). Now every page has one address on https://scaleara.in:
+- www, scaleara.pages.dev and /index.html redirect (301) to the main domain. To use another domain, set `SITE_URL` (and `PAGES_HOST`) as Pages variables.
+- Pages use clean links without .html (`/privacy`, `/terms`, `/work/itraveda`), and each has a matching canonical tag and sitemap entry.
+- Run `npm run db:urls` once so the "Selected work" cards also link to the clean addresses.
+- After deploying, in Search Console open the sitemap page, resubmit `sitemap.xml`, then use "Validate fix" on this issue. Google recrawls over a few days to weeks, and `?lang=hi` stays an "alternate" on purpose because it is the same page as the home page.
+

@@ -23,39 +23,47 @@ CREATE TABLE IF NOT EXISTS plans (
   highlight INTEGER NOT NULL DEFAULT 0,
   cta TEXT NOT NULL DEFAULT 'Get a quote',
   sort INTEGER NOT NULL DEFAULT 0,
-  active INTEGER NOT NULL DEFAULT 1
+  active INTEGER NOT NULL DEFAULT 1,
+  mrp INTEGER NOT NULL DEFAULT 0,
+  extra TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS login_attempts (
   ip_hash TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_login_ip ON login_attempts (ip_hash, created_at);
-INSERT INTO plans (name, price, period, tagline, sites, features, highlight, cta, sort, active)
+INSERT INTO plans (name, price, period, tagline, sites, features, highlight, cta, sort, active, mrp, extra)
 SELECT * FROM (VALUES
   ('NFC Tag',999,'starting price','Tap-to-open tags that send customers straight to your page.','1 NFC tag','Opens your website, WhatsApp, Instagram or Google reviews
 Works on most modern phones, no app needed
 Branded tag or counter standee
-Bulk and custom designs on request',0,'Order NFC tag',1,1),
+Bulk and custom designs on request',0,'Order NFC tag',1,1,1998,''),
   ('Demo',1999,'one-time','See a working page before you commit to a full plan.','1 static web page','One-page static website
 Hosted on a free pages.dev link
 Mobile friendly and fast
 WhatsApp and call buttons
-Upgrade to a full plan later',0,'Get a demo',2,1),
+Upgrade to a full plan later',0,'Get a demo',2,1,3998,''),
   ('Starter',7999,'one-time','For shops and small brands that need to be online.','1 website','Up to 5-page website
 Mobile friendly and fast
 WhatsApp and call buttons
-Google Maps and basic SEO',0,'Get a quote',3,1),
+Google Maps and basic SEO',0,'Get a quote',3,1,15998,''),
   ('Growth',12999,'one-time','For brands that want steady customers online.','Up to 3 websites','Everything in Starter
 Social media management
 Amazon, Flipkart or Meesho store setup
-Monthly report',1,'Get a quote',4,1),
+Monthly report',1,'Get a quote',4,1,25998,''),
   ('Ultra',19999,'one-time','For brands that run more than one business or website.','Up to 5 websites','Everything in Growth
 Advanced SEO and Search Console setup
-Priority support',0,'Get a quote',5,1),
+Priority support',0,'Get a quote',5,1,39998,''),
+  ('Business Software',29999,'per year','Billing, stock and inventory software built around how your business works.','Custom software','Custom billing and GST-ready invoices
+Stock and inventory management
+Sales, stock and low-stock reports
+Set up for your products and staff
+Training for your team
+1 year of service and updates included',0,'Get software quote',6,1,59998,'Then ₹1,999/month for management and maintenance, from the 4th month.'),
   ('Custom',29999,'one-time','For brands with online and offline shops.','Websites as per your scope','Everything in Ultra
 Shop signage and branding
 QR and payment standees
-Display and packaging',0,'Talk to us',6,1)
+Display and packaging',0,'Talk to us',7,1,59998,'')
 ) WHERE (SELECT COUNT(*) FROM plans) = 0;
 CREATE TABLE IF NOT EXISTS work (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -74,4 +82,10 @@ CREATE TABLE IF NOT EXISTS media (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT '');
-CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, quote TEXT NOT NULL, name TEXT NOT NULL, business TEXT NOT NULL DEFAULT '', sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, quote TEXT NOT NULL, name TEXT NOT NULL, business TEXT NOT NULL DEFAULT '', sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, rating INTEGER NOT NULL DEFAULT 5, pending INTEGER NOT NULL DEFAULT 0, ip_hash TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT '');
+INSERT INTO reviews (quote,name,business,sort,active,rating,created_at)
+SELECT 'ScaleAra gave our hotel a clean website with room booking and our food menu in one place. Guests can see real reviews, and the team fixes whatever we ask quickly.','Owner','Hotel Kathauta View, Lucknow',1,1,5,datetime('now')
+WHERE NOT EXISTS (SELECT 1 FROM reviews WHERE business='Hotel Kathauta View, Lucknow');
+INSERT INTO reviews (quote,name,business,sort,active,rating,created_at)
+SELECT 'Our attar and perfume store now runs in Hindi and English, with Cash on Delivery and free shipping set up properly. Ordering is easy for customers and every change is done fast.','Owner','Itraveda, Lucknow',2,1,5,datetime('now')
+WHERE NOT EXISTS (SELECT 1 FROM reviews WHERE business='Itraveda, Lucknow');

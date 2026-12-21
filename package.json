@@ -24,6 +24,9 @@
     "secret:salt": "wrangler pages secret put HASH_SALT --project-name=scaleara",
     "secret:turnstile": "wrangler pages secret put TURNSTILE_SECRET --project-name=scaleara",
     "db:work": "wrangler d1 execute scaleara-leads --remote --file=migrations/004_work.sql",
+    "db:columns": "wrangler d1 execute scaleara-leads --remote --file=migrations/009_sale_columns.sql",
+    "db:sale": "wrangler d1 execute scaleara-leads --remote --file=migrations/010_sale_software_reviews.sql",
+    "db:urls": "wrangler d1 execute scaleara-leads --remote --file=migrations/011_clean_work_urls.sql",
     "db:dedupe": "wrangler d1 execute scaleara-leads --remote --file=migrations/008_dedupe_work.sql"
   },
   "devDependencies": {
