@@ -137,3 +137,5 @@ One-time setup (existing database):
 Who picks the winner: KIRA (checks the Instagram comments first, then asks the website to pick); if nobody has picked 6 hours after closing the website picks by itself (switch it off in the admin settings); or you press "Draw winner now" in `/admin/luckydraw`. A draw can only be picked once. If the winner turns out invalid (does not follow, fake account), press "Redraw".
 
 Instagram only lets an app read who COMMENTED. Who followed or liked is not available from the official API, so follow and like are the entrant's own tick boxes plus your manual look at the winner's profile before you announce.
+
+The KIRA dashboard (Instagram tab > Lucky draw) can also change the prize and closing day/time, list entries, block them and download a CSV (`/api/kira/manage`, same `KIRA_KEY`). No database change is needed: just `npm run deploy`. Changing the closing day/time moves the draw that is taking entries, so existing entries stay in it.

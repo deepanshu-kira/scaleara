@@ -58,6 +58,30 @@ export function randomIndex(n) {
 
 const logLine = (d, t) => ((d.log || "") + `${toSql(Date.now())} UTC: ${t}\n`).slice(-4000);
 
+/** Saves prize + closing day/time (used by /admin/luckydraw and by KIRA). The draw that is taking entries MOVES to the new time, so entries already made are never left behind in an old row. */
+export async function saveSchedule(env, { prize, dow, time }, now = Date.now()) {
+  const old = await getLd(env), cur = await currentDraw(env, now);
+  const day = Math.min(6, Math.max(0, parseInt(dow, 10) || 0));
+  const tm = /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(time)) ? String(time) : "";
+  if (!tm) return { ok: false, error: "Time 24 ghante wale format mein likho, jaise 20:00" };
+  const text = String(prize ?? "").trim().slice(0, 160) || old.ld_prize;
+  const movable = cur.status === "open" && fromSql(cur.closes_at) > now;
+  let move = null;
+  if (movable && (String(day) !== String(old.ld_close_dow) || tm !== old.ld_close_time)) {
+    const close = nextClose(now, day, tm), week = istDate(close);
+    const other = await env.DB.prepare("SELECT d.id, d.status, (SELECT COUNT(*) FROM draw_entries e WHERE e.draw_id=d.id) n FROM draws d WHERE d.week=?1 AND d.id<>?2").bind(week, cur.id).first();
+    if (other && !(other.status === "open" && !other.n)) return { ok: false, error: `${week} ka draw pehle se bana hua hai. Koi aur din chuno.` };
+    move = { close, week, drop: other ? other.id : 0 };
+  }
+  for (const [k, v] of [["ld_prize", text], ["ld_close_dow", day], ["ld_close_time", tm]]) await setLd(env, k, v);
+  if (move) {
+    if (move.drop) await env.DB.prepare("DELETE FROM draws WHERE id=?1 AND status='open'").bind(move.drop).run();
+    await env.DB.prepare("UPDATE draws SET closes_at=?2, week=?3 WHERE id=?1 AND status='open'").bind(cur.id, toSql(move.close), move.week).run();
+  }
+  if (movable) await env.DB.prepare("UPDATE draws SET prize=?2 WHERE id=?1 AND status='open'").bind(cur.id, text).run();
+  return { ok: true, movable };
+}
+
 /** Picks the winner of one closed draw. Claim-first: two callers (KIRA, admin, the website itself) can never pick twice. */
 export async function pickWinner(env, id, by = "admin") {
   const claim = await env.DB.prepare("UPDATE draws SET status='drawing' WHERE id=?1 AND status='open'").bind(id).run();

@@ -1,6 +1,6 @@
 // /admin/luckydraw: settings, this week's entries, draw the winner, redraw, winner follow-up, past winners.
 import { esc, page, back } from "../_lib/ui.js";
-import { NEEDS, currentDraw, fromSql, getLd, istLabel, mailWinner, pickWinner, redraw, setLd, toSql } from "../_lib/luckydraw.js";
+import { NEEDS, currentDraw, fromSql, getLd, istLabel, mailWinner, pickWinner, redraw, saveSchedule, setLd, toSql } from "../_lib/luckydraw.js";
 const clean = (v, n) => String(v ?? "").trim().slice(0, n);
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const igLink = (u) => (/^https:\/\/(www\.)?instagram\.com\//i.test(u) ? u : "");
@@ -12,11 +12,12 @@ export async function onRequestPost({ request, env }) {
   let note = "";
   try {
     if (a === "settings") {
-      const dow = Math.min(6, Math.max(0, parseInt(f.get("dow"), 10) || 0)), tm = /^\d{1,2}:\d{2}$/.test(String(f.get("time"))) ? String(f.get("time")) : "20:00";
-      const reel = igLink(clean(f.get("reel"), 300)), prize = clean(f.get("prize"), 160) || "FREE Demo Service";
-      for (const [k, v] of [["ld_on", f.get("on") ? "1" : "0"], ["ld_auto", f.get("auto") ? "1" : "0"], ["ld_close_dow", dow], ["ld_close_time", tm], ["ld_prize", prize], ["ld_reel_url", reel]]) await setLd(env, k, v);
+      const reel = igLink(clean(f.get("reel"), 300));
+      const saved = await saveSchedule(env, { prize: clean(f.get("prize"), 160) || "FREE Demo Service", dow: f.get("dow"), time: String(f.get("time")).trim() });
+      if (!saved.ok) return back(request, f, to, saved.error);
+      for (const [k, v] of [["ld_on", f.get("on") ? "1" : "0"], ["ld_auto", f.get("auto") ? "1" : "0"], ["ld_reel_url", reel]]) await setLd(env, k, v);
       const cur = await currentDraw(env);
-      if (cur.status === "open") await env.DB.prepare("UPDATE draws SET prize=?2, post_url=CASE WHEN ?3<>'' THEN ?3 ELSE post_url END WHERE id=?1").bind(cur.id, prize, reel).run();
+      if (cur.status === "open" && reel) await env.DB.prepare("UPDATE draws SET post_url=?2 WHERE id=?1").bind(cur.id, reel).run();
       note = "Settings saved";
     } else if (a === "draw_save" && id) {
       await env.DB.prepare("UPDATE draws SET prize=?2, post_url=?3, media_id=?4, prize_status=?5, public=?6 WHERE id=?1").bind(id, clean(f.get("prize"), 160), igLink(clean(f.get("post_url"), 300)), /^\d{0,25}$/.test(String(f.get("media_id") || "")) ? String(f.get("media_id") || "") : "", ["pending", "contacted", "delivered"].includes(String(f.get("prize_status"))) ? String(f.get("prize_status")) : "pending", f.get("public") ? 1 : 0).run();
