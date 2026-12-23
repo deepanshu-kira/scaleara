@@ -123,3 +123,17 @@ That message meant Google found the same page at more than one address (scaleara
 
 
 - Monthly care: the website plans (Starter, Growth, Ultra, Custom) show an optional Rs 1,999 per month line for management and maintenance from the 4th month. Business Software has no monthly charge. Existing database: run `npm run db:monthly` once.
+
+
+## Weekly Instagram lucky draw (free demo for one winner every week)
+How it works: people follow @scaleara, like and comment on the lucky draw reel, then fill the entry form at `/lucky-draw` (name, phone, Instagram username, business, what they need). Every entry is saved in the database (and also as a lead with source `lucky-draw`). When the draw closes (default Sunday 8:00 pm IST) one winner is picked at random, shown on `/lucky-draw` (short name, masked username) and you get an email.
+
+One-time setup (existing database):
+1. `npm run db:draw` creates the `draws` and `draw_entries` tables and the default settings. New databases get them from `schema.sql`.
+2. Make a secret that only the website and KIRA share (any 20+ random characters, see KIRA's docs/LUCKY_DRAW.md for the exact command), then: `npm run secret:kira` and paste it. Without `KIRA_KEY` the `/api/kira/*` endpoints do not exist (404).
+3. `npm run deploy` (or `git push`).
+4. Open `/admin/luckydraw`: set the prize text, closing day/time, and paste this week's reel link.
+
+Who picks the winner: KIRA (checks the Instagram comments first, then asks the website to pick); if nobody has picked 6 hours after closing the website picks by itself (switch it off in the admin settings); or you press "Draw winner now" in `/admin/luckydraw`. A draw can only be picked once. If the winner turns out invalid (does not follow, fake account), press "Redraw".
+
+Instagram only lets an app read who COMMENTED. Who followed or liked is not available from the official API, so follow and like are the entrant's own tick boxes plus your manual look at the winner's profile before you announce.

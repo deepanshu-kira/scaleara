@@ -110,3 +110,9 @@ body:not(.has-reviews) .quotes{display:none}
 .rv-cta{margin-top:32px}
 #rv-msg{grid-column:1/-1;margin:0;font-size:15px;min-height:22px;color:#ff8a7a}#rv-msg.ok{color:#7ddc8f}
 #rv-form select{width:100%}
+
+/* weekly lucky draw promo */
+.drawbox{border:1px solid var(--ember);border-radius:12px;padding:30px;background:rgba(255,90,44,.07);max-width:760px}
+.drawbox .dp-prize{font:700 clamp(22px,3vw,32px)/1.2 var(--display);margin-bottom:18px}
+.dp-row{display:flex;flex-wrap:wrap;gap:28px;margin-bottom:16px}.dp-row b{display:block;font:700 34px/1.1 var(--display);color:var(--ember)}.dp-row span{color:var(--ash);font-size:14px}
+.dp-win{color:var(--bone);margin-bottom:8px;min-height:1px}.dp-how{color:var(--ash);margin-bottom:22px;font-size:16px}

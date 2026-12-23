@@ -28,7 +28,9 @@
     "db:sale": "wrangler d1 execute scaleara-leads --remote --file=migrations/010_sale_software_reviews.sql",
     "db:urls": "wrangler d1 execute scaleara-leads --remote --file=migrations/011_clean_work_urls.sql",
     "db:monthly": "wrangler d1 execute scaleara-leads --remote --file=migrations/012_monthly_charge_fix.sql",
-    "db:dedupe": "wrangler d1 execute scaleara-leads --remote --file=migrations/008_dedupe_work.sql"
+    "db:dedupe": "wrangler d1 execute scaleara-leads --remote --file=migrations/008_dedupe_work.sql",
+    "db:draw": "wrangler d1 execute scaleara-leads --remote --file=migrations/013_luckydraw.sql",
+    "secret:kira": "wrangler pages secret put KIRA_KEY --project-name=scaleara"
   },
   "devDependencies": {
     "wrangler": "^4"

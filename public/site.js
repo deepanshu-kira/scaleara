@@ -39,9 +39,17 @@ function tt(){D.querySelectorAll('a:not([title])').forEach(function(a){var t=(a.
 addEventListener('load',tt);SITE.then(function(){setTimeout(tt,500);});
 /* spam check (Cloudflare Turnstile) when keys are set */
 SITE.then(function(s){if(!s||!s.turnstile)return;
-  window.saTS=function(){D.querySelectorAll('#lead,#ord-form,#rv-form').forEach(function(f){var w=D.createElement('div');w.className='full';f.insertBefore(w,f.querySelector('#lead-msg,#ord-msg,#rv-msg'));
+  window.saTS=function(){D.querySelectorAll('#lead,#ord-form,#rv-form,#ld-form').forEach(function(f){var w=D.createElement('div');w.className='full';f.insertBefore(w,f.querySelector('#lead-msg,#ord-msg,#rv-msg,#ld-msg'));
     var id=turnstile.render(w,{sitekey:s.turnstile,theme:'dark'});f.addEventListener('submit',function(){setTimeout(function(){turnstile.reset(id);},3000);});});};
   var sc=D.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=saTS';sc.async=true;D.head.appendChild(sc);});
+/* weekly lucky draw promo on the home page (filled from /api/luckydraw) */
+var dp=D.getElementById('draw');
+if(dp){fetch('/api/luckydraw').then(function(r){return r.ok?r.json():null;}).then(function(s){if(!s||!s.on)return;dp.hidden=false;
+  var a=D.getElementById('dp-prize'),n=D.getElementById('dp-n'),c=D.getElementById('dp-cd'),w=D.getElementById('dp-win');
+  if(a)a.textContent=s.prize;if(n)n.textContent=s.entries;
+  if(w&&s.winners&&s.winners.length){var x=s.winners[0];w.textContent='Last winner: '+x.name+(x.biz?', '+x.biz:'');}
+  function t(){if(!c)return;var left=s.closesAt-(s.now+(Date.now()-t0));if(left<=0){c.textContent='Drawing soon';return;}var d=Math.floor(left/864e5),h=Math.floor(left%864e5/36e5),m=Math.floor(left%36e5/6e4);c.textContent=(d?d+'d ':'')+h+'h '+m+'m';}
+  var t0=Date.now();t();setInterval(t,30000);tt();}).catch(function(){});}
 /* menu: lock page scroll, stagger links */
 var nv=D.getElementById('nav');
 if(nv){nv.querySelectorAll('a').forEach(function(a,i){a.style.setProperty('--i',i);});

@@ -8,3 +8,6 @@ SESSION_SECRET=another-random-text
 
 TURNSTILE_SITEKEY=
 TURNSTILE_SECRET=
+
+# Shared secret with KIRA (the Instagram bot). 20+ random characters. Same value goes into KIRA as SCALEARA_KEY.
+KIRA_KEY=
